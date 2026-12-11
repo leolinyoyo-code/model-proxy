@@ -1,0 +1,29 @@
+# ===== 凭据与运行时数据（绝不提交）=====
+.env
+token.txt
+.tunnel_token
+.tunnel_id
+.env.*
+
+# ===== 运行时产物 =====
+current_url.txt
+fixed_domain.txt
+heartbeat.log
+server.log
+tunnel.log
+lhr.log
+*.log
+*.pid
+__pycache__/
+*.pyc
+
+# ===== 二进制 =====
+bin/
+node_modules/
+.venv/
+venv/
+
+# ===== 编辑器/系统 =====
+.DS_Store
+.idea/
+.vscode/
