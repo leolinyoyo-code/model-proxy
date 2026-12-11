@@ -63,6 +63,12 @@ Internet ──▶ Cloudflare Tunnel ──▶ model-proxy :8080 ──▶ Upstr
 | `DISABLE_THINKING` |  | `1` | 是否关闭上游思考输出，`0` 为开启 |
 | `UPSTREAM_TIMEOUT` |  | `300` | 上游请求超时（秒） |
 
+复制模板并按需修改：
+
+```bash
+cp config/.env.example .env
+```
+
 示例 `.env`：
 
 ```dotenv
@@ -289,13 +295,18 @@ ssh -R 80:localhost:8080 nokey@localhost.run
 
 ## 进程守护
 
-项目附带 `model-proxy.supervisor.conf`，用法：
+一条命令注册（自动展开项目路径、创建日志目录）：
 
 ```bash
-sudo cp model-proxy.supervisor.conf /etc/supervisor/conf.d/model-proxy.conf
-supervisorctl reread
-supervisorctl update
-supervisorctl status
+./scripts/setup.sh
+```
+
+等价的手动方式：
+
+```bash
+sed "s|__ROOT__|$(pwd)|g" deploy/model-proxy.supervisor.conf \
+  > /etc/supervisor/conf.d/model-proxy.conf
+supervisorctl reread && supervisorctl update
 ```
 
 管理的进程：
@@ -316,18 +327,34 @@ supervisorctl status
 
 ```
 model-proxy/
-├── server.py                    # 转发服务主程序（零依赖）
-├── run_server.sh                # 加载 .env 并启动
-├── start.sh / stop.sh           # 手动起停
-├── status.sh                    # 状态查看
-├── setup.sh                     # 重新注册 supervisor 配置
-├── heartbeat.sh                 # 心跳探活
-├── tunnel_named.sh              # 命名隧道启动
-├── tunnel_lhr.sh                # localhost.run 隧道
-├── url_watcher.sh               # 临时地址监视
-├── model-proxy.supervisor.conf  # supervisor 配置
+├── src/                         # 服务源码
+│   └── server.py                # 转发服务主程序（零依赖，协议转换 + 流式）
+├── scripts/                     # 运维脚本
+│   ├── run_server.sh            # 加载 .env 并启动服务
+│   ├── start.sh                 # 手动启动（服务 + 隧道）
+│   ├── stop.sh                  # 停止全部
+│   ├── status.sh                # 状态与健康检查
+│   ├── setup.sh                 # 注册 supervisor 配置
+│   ├── heartbeat.sh             # 心跳探活
+│   ├── tunnel_named.sh          # Cloudflare 命名隧道
+│   ├── tunnel_lhr.sh            # localhost.run 备用隧道
+│   └── url_watcher.sh           # 临时地址监视
+├── deploy/
+│   └── model-proxy.supervisor.conf   # supervisor 进程守护配置
+├── config/
+│   └── .env.example             # 环境变量模板（复制为 .env 使用）
 ├── .gitignore
+├── LICENSE
 └── README.md
+```
+
+运行时生成（均已加入 `.gitignore`，不会提交）：
+
+```
+.env          # 你的真实凭据
+token.txt     # 对外访问令牌
+.tunnel_token # 隧道凭据
+current_url.txt / fixed_domain.txt / heartbeat.log / logs/
 ```
 
 ---

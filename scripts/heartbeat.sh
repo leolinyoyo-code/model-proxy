@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # 心跳：定期探活本地服务与公网域名，保持链路活跃
-# 用法: ./heartbeat.sh [间隔秒数，默认600]
-cd "$(dirname "$0")"
-LOG="$PWD/heartbeat.log"
+# 用法: ./scripts/heartbeat.sh [间隔秒数，默认600]
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+LOG="$ROOT/heartbeat.log"
 INTERVAL="${1:-600}"
 PORT="${PORT:-8080}"
-DOMAIN_FILE="$PWD/fixed_domain.txt"
+DOMAIN_FILE="$ROOT/fixed_domain.txt"
 
 while true; do
   ts=$(date '+%F %T')

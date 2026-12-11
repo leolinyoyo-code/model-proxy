@@ -27,3 +27,5 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+# ===== 运行时日志目录 =====
+logs/
