@@ -321,6 +321,47 @@ supervisorctl reread && supervisorctl update
 
 > 配置中不含任何密钥，凭据由 `run_server.sh` 从 `.env` 读取。
 
+### 容器重建后的自动恢复
+
+容器重建时 `/etc` 会回滚到镜像状态（supervisor 注册丢失、进程全部消失），
+但 `/home` 下的项目目录是持久的。因此提供幂等恢复脚本：
+
+```bash
+./scripts/restore.sh
+```
+
+行为：
+
+1. 若本地 `/health` 已通 → 立即退出（0.4 秒，可安全频繁调用）；
+2. 否则确保 supervisord 在运行；
+3. 后台执行 `setup.sh`，重新注册配置并逐个拉起进程，未 RUNNING 的会重试。
+
+可以挂到会话启动钩子上（`~/.claude/settings.json`，位于持久目录）：
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/model-proxy/scripts/restore.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+这样每次会话启动都会自动检查并恢复服务。
+
+> 注意：容器重建后如果没有新会话触发，服务不会自动恢复。
+> 需要无人值守时，可配合定时任务周期性触发 `restore.sh`。
+
 ---
 
 ## 目录结构

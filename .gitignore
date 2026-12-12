@@ -29,3 +29,6 @@ venv/
 .vscode/
 # ===== 运行时日志目录 =====
 logs/
+
+# ===== 例外：环境变量模板需要提交 =====
+!config/.env.example
